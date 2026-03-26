@@ -24,9 +24,17 @@ if %errorlevel% neq 0 (
 
 echo [2/3] Compiling project files...
 if exist "%PROJECT_ROOT%\sources.txt" del "%PROJECT_ROOT%\sources.txt"
+
+REM FIX: Replace backslashes with forward slashes so javac's @argfile
+REM      doesn't eat them as escape characters (e.g. \G becoming G).
+setlocal enabledelayedexpansion
 for /R "%SRC_DIR%" %%F in (*.java) do (
-    echo "%%F" >> "%PROJECT_ROOT%\sources.txt"
+    set "FPATH=%%F"
+    set "FPATH=!FPATH:\=/!"
+    echo "!FPATH!" >> "%PROJECT_ROOT%\sources.txt"
 )
+endlocal
+
 "%JAVAC_CMD%" -cp "%JAR_PATH%" -d "%OUT_DIR%" @"%PROJECT_ROOT%\sources.txt"
 
 if %errorlevel% neq 0 (
